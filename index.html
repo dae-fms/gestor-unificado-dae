@@ -395,7 +395,7 @@ async function daeSaveIssuedCommitment(contractId,row,isNew,expectedRevision,uid
  });
 }
 
-const daeEmendaStages=["Plano de trabalho","Formalização","Análise técnica","Aprovação","Empenho","Execução","Prestação de contas","Conclusão"];
+const daeEmendaStages=daeStages;
 function DaeContractFinance({contract,draft,db,disabled,onSave}){
  const blank=()=>({sei:"",numero:"",valor:"",situacao:"Emitido"});
  const [entry,setEntry]=Me.useState(blank),[editing,setEditing]=Me.useState(null),[busy,setBusy]=Me.useState(false),[notice,setNotice]=Me.useState(null);
@@ -444,7 +444,7 @@ function DaeRegistryView({module,records,canWrite,status,moduleError,loaded,revi
  const primary={...buttonStyle,background:"#176d80",color:"white",borderColor:"#176d80"};
  const inputStyle={display:"block",width:"100%",marginTop:5,border:"1px solid #c5d1dd",borderRadius:6,padding:"8px 10px",fontSize:13,color:"#203047",background:"white"};
  const button=(label,click,style=buttonStyle,disabled=false)=>daeH("button",{type:"button",onClick:click,style:{...style,opacity:disabled?.55:1,cursor:disabled?"not-allowed":"pointer"},disabled,children:label});
- const open=(record)=>{if(!ready)return;setError("");const next=record?{...record}:Object.fromEntries(fields.map(([key])=>[key,key==="status"?(isEmenda?"Em acompanhamento":"Ativo"):""]));setDraft({record:next,isNew:!record,revision:record?revisions[record.id]:undefined});};
+ const open=(record)=>{if(!ready)return;setError("");const next=record?{...record}:Object.fromEntries(fields.map(([key])=>[key,key==="status"?(isEmenda?"Em acompanhamento":"Ativo"):""]));if(isEmenda){const prior=Array.isArray(next.etapasConcluidas)?next.etapasConcluidas:[],legacy=prior.filter(stage=>!daeEmendaStages.includes(stage));if(legacy.length)next.etapasConcluidasHistorico=Array.from(new Set([...(Array.isArray(next.etapasConcluidasHistorico)?next.etapasConcluidasHistorico:[]),...legacy]));next.etapasConcluidas=daeEmendaStages.filter(stage=>prior.includes(stage));}setDraft({record:next,isNew:!record,revision:record?revisions[record.id]:undefined});};
  const close=()=>{if(!busy){setDraft(null);setError("")}};
  const filtered=records.filter(row=>fields.some(([key])=>Ds(row[key]).includes(Ds(search))));
  const listFields=isEmenda?["numero","parlamentar","objeto","unidade","valor","status"]:["nome","cnes","tipo","responsavel","telefone","status"];
